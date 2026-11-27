@@ -1,0 +1,6 @@
+{
+  "name": "ANRIT STUDY",
+  "description": "Free bilingual education, government exam prep, live current affairs, 3D maps, and AI study assistant created by Anchal Datoli.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

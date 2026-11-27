@@ -1,0 +1,273 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedAdminEmail() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email == 'anchalbhuckal733@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerifiedAdminEmail() ||
+        (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidBookmark(data) {
+      return data.keys().hasAll(['type', 'title', 'subtitle', 'content', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['type', 'title', 'subtitle', 'content', 'sourceUrl', 'createdAt', 'updatedAt']) &&
+        data.type in ['AI_ANSWER', 'NEWS', 'EXAM_NOTE', 'YOUTUBE', 'MEMORY_NOTE'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.subtitle is string && data.subtitle.size() <= 300 &&
+        data.content is string && data.content.size() >= 1 && data.content.size() <= 10000 &&
+        (!('sourceUrl' in data) || (data.sourceUrl is string && data.sourceUrl.size() <= 500)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPlannerTask(data) {
+      return data.keys().hasAll(['title', 'subject', 'examTag', 'targetMinutes', 'done', 'scheduledDate', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['title', 'subject', 'examTag', 'targetMinutes', 'done', 'scheduledDate', 'createdAt', 'updatedAt']) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 80 &&
+        data.examTag is string && data.examTag.size() <= 60 &&
+        data.targetMinutes is int && data.targetMinutes >= 1 && data.targetMinutes <= 600 &&
+        data.done is bool &&
+        data.scheduledDate is string && data.scheduledDate.size() >= 1 && data.scheduledDate.size() <= 30 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidUserProgress(data) {
+      return data.keys().hasAll(['xp', 'streakDays', 'questionsSolved', 'correctAnswers', 'mockTestsCompleted', 'lastActiveDate', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['xp', 'streakDays', 'questionsSolved', 'correctAnswers', 'mockTestsCompleted', 'lastActiveDate', 'createdAt', 'updatedAt']) &&
+        data.xp is int && data.xp >= 0 && data.xp <= 10000000 &&
+        data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 36500 &&
+        data.questionsSolved is int && data.questionsSolved >= 0 && data.questionsSolved <= 1000000 &&
+        data.correctAnswers is int && data.correctAnswers >= 0 && data.correctAnswers <= 1000000 &&
+        data.mockTestsCompleted is int && data.mockTestsCompleted >= 0 && data.mockTestsCompleted <= 100000 &&
+        data.lastActiveDate is string && data.lastActiveDate.size() <= 30 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFeedback(data) {
+      return data.keys().hasAll(['userId', 'authorName', 'category', 'message', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['userId', 'authorName', 'category', 'message', 'status', 'adminReply', 'createdAt', 'updatedAt']) &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 100 &&
+        data.category in ['BUG', 'CONTENT', 'FEATURE', 'GENERAL'] &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 2000 &&
+        data.status in ['open', 'reviewed', 'resolved'] &&
+        (!('adminReply' in data) || (data.adminReply is string && data.adminReply.size() <= 2000)) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCuratedNews(data) {
+      return data.keys().hasAll(['title', 'summary', 'category', 'language', 'sourceName', 'sourceUrl', 'breaking', 'published', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['title', 'summary', 'category', 'language', 'sourceName', 'sourceUrl', 'breaking', 'published', 'createdAt', 'updatedAt']) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 300 &&
+        data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 3000 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+        data.language in ['EN', 'HI', 'BOTH'] &&
+        data.sourceName is string && data.sourceName.size() >= 1 && data.sourceName.size() <= 120 &&
+        data.sourceUrl is string && data.sourceUrl.size() >= 1 && data.sourceUrl.size() <= 500 &&
+        data.breaking is bool &&
+        data.published is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStudyMaterial(data) {
+      return data.keys().hasAll(['title', 'examOrClass', 'subject', 'language', 'content', 'published', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['title', 'examOrClass', 'subject', 'language', 'content', 'published', 'createdAt', 'updatedAt']) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 250 &&
+        data.examOrClass is string && data.examOrClass.size() >= 1 && data.examOrClass.size() <= 80 &&
+        data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 80 &&
+        data.language in ['EN', 'HI', 'BOTH'] &&
+        data.content is string && data.content.size() >= 1 && data.content.size() <= 20000 &&
+        data.published is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPracticeQuestion(data) {
+      return data.keys().hasAll(['exam', 'subject', 'language', 'question', 'options', 'correctIndex', 'explanation', 'published', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['exam', 'subject', 'language', 'question', 'options', 'correctIndex', 'explanation', 'pyqYear', 'published', 'createdAt', 'updatedAt']) &&
+        data.exam is string && data.exam.size() >= 1 && data.exam.size() <= 80 &&
+        data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 80 &&
+        data.language in ['EN', 'HI'] &&
+        data.question is string && data.question.size() >= 1 && data.question.size() <= 1500 &&
+        data.options is list && data.options.size() == 4 && data.options[0] is string &&
+        data.correctIndex is int && data.correctIndex >= 0 && data.correctIndex <= 3 &&
+        data.explanation is string && data.explanation.size() >= 1 && data.explanation.size() <= 3000 &&
+        (!('pyqYear' in data) || (data.pyqYear is string && data.pyqYear.size() <= 40)) &&
+        data.published is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidYouTubeResource(data) {
+      return data.keys().hasAll(['title', 'channelName', 'videoId', 'examOrClass', 'subject', 'published', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['title', 'channelName', 'videoId', 'examOrClass', 'subject', 'published', 'createdAt', 'updatedAt']) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 250 &&
+        data.channelName is string && data.channelName.size() >= 1 && data.channelName.size() <= 120 &&
+        data.videoId is string && data.videoId.size() >= 1 && data.videoId.size() <= 64 &&
+        data.examOrClass is string && data.examOrClass.size() >= 1 && data.examOrClass.size() <= 80 &&
+        data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 80 &&
+        data.published is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAppNotification(data) {
+      return data.keys().hasAll(['title', 'body', 'tag', 'published', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['title', 'body', 'tag', 'published', 'createdAt', 'updatedAt']) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.body is string && data.body.size() >= 1 && data.body.size() <= 1500 &&
+        data.tag is string && data.tag.size() >= 1 && data.tag.size() <= 60 &&
+        data.published is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAppConfig(data) {
+      return data.keys().hasAll(['announcementBanner', 'dailyQuote', 'creatorMessage', 'published', 'updatedAt']) &&
+        data.keys().hasOnly(['announcementBanner', 'dailyQuote', 'creatorMessage', 'published', 'updatedAt']) &&
+        data.announcementBanner is string && data.announcementBanner.size() <= 500 &&
+        data.dailyQuote is string && data.dailyQuote.size() <= 500 &&
+        data.creatorMessage is string && data.creatorMessage.size() <= 1000 &&
+        data.published is bool &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isOwner(adminUid);
+      allow list, write: if false;
+    }
+
+    match /users/{userId}/bookmarks/{bookmarkId} {
+      allow get: if isOwner(userId) && isValidId(bookmarkId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(bookmarkId) && isValidBookmark(incoming());
+      allow update: if isOwner(userId) && isValidId(bookmarkId) &&
+        isValidBookmark(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['type', 'title', 'subtitle', 'content', 'sourceUrl', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(bookmarkId);
+    }
+
+    match /users/{userId}/planner/{taskId} {
+      allow get: if isOwner(userId) && isValidId(taskId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(taskId) && isValidPlannerTask(incoming());
+      allow update: if isOwner(userId) && isValidId(taskId) &&
+        isValidPlannerTask(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subject', 'examTag', 'targetMinutes', 'done', 'scheduledDate', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(taskId);
+    }
+
+    match /users/{userId}/progress/{docId} {
+      allow get: if isOwner(userId) && isValidId(docId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(docId) && isValidUserProgress(incoming());
+      allow update: if isOwner(userId) && isValidId(docId) &&
+        isValidUserProgress(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['xp', 'streakDays', 'questionsSolved', 'correctAnswers', 'mockTestsCompleted', 'lastActiveDate', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(docId);
+    }
+
+    match /feedback/{feedbackId} {
+      allow get: if isSignedIn() && isValidId(feedbackId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isVerifiedAdminEmail());
+      allow create: if isSignedIn() && isValidId(feedbackId) &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'open' &&
+        !('adminReply' in incoming()) &&
+        isValidFeedback(incoming());
+      allow update: if isAdmin() && isValidId(feedbackId) &&
+        isValidFeedback(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminReply', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(feedbackId);
+    }
+
+    match /curated_news/{itemId} {
+      allow get: if isSignedIn() && isValidId(itemId) && (existing().published == true || isAdmin());
+      allow list: if isSignedIn() && (existing().published == true || isVerifiedAdminEmail());
+      allow create: if isAdmin() && isValidId(itemId) && isValidCuratedNews(incoming());
+      allow update: if isAdmin() && isValidId(itemId) && isValidCuratedNews(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    match /study_materials/{itemId} {
+      allow get: if isSignedIn() && isValidId(itemId) && (existing().published == true || isAdmin());
+      allow list: if isSignedIn() && (existing().published == true || isVerifiedAdminEmail());
+      allow create: if isAdmin() && isValidId(itemId) && isValidStudyMaterial(incoming());
+      allow update: if isAdmin() && isValidId(itemId) && isValidStudyMaterial(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    match /practice_questions/{itemId} {
+      allow get: if isSignedIn() && isValidId(itemId) && (existing().published == true || isAdmin());
+      allow list: if isSignedIn() && (existing().published == true || isVerifiedAdminEmail());
+      allow create: if isAdmin() && isValidId(itemId) && isValidPracticeQuestion(incoming());
+      allow update: if isAdmin() && isValidId(itemId) && isValidPracticeQuestion(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    match /youtube_resources/{itemId} {
+      allow get: if isSignedIn() && isValidId(itemId) && (existing().published == true || isAdmin());
+      allow list: if isSignedIn() && (existing().published == true || isVerifiedAdminEmail());
+      allow create: if isAdmin() && isValidId(itemId) && isValidYouTubeResource(incoming());
+      allow update: if isAdmin() && isValidId(itemId) && isValidYouTubeResource(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    match /app_notifications/{itemId} {
+      allow get: if isSignedIn() && isValidId(itemId) && (existing().published == true || isAdmin());
+      allow list: if isSignedIn() && (existing().published == true || isVerifiedAdminEmail());
+      allow create: if isAdmin() && isValidId(itemId) && isValidAppNotification(incoming());
+      allow update: if isAdmin() && isValidId(itemId) && isValidAppNotification(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(itemId);
+    }
+
+    match /app_config/{configId} {
+      allow get: if isSignedIn() && isValidId(configId) && (existing().published == true || isAdmin());
+      allow list: if isSignedIn() && (existing().published == true || isVerifiedAdminEmail());
+      allow create, update: if isAdmin() && isValidId(configId) && isValidAppConfig(incoming());
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+  }
+}

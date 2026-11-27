@@ -1,0 +1,205 @@
+{
+  "entities": {
+    "Bookmark": {
+      "title": "Bookmark",
+      "description": "Saved study item (AI answer, news article, exam note, YouTube video, or memory note).",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["AI_ANSWER", "NEWS", "EXAM_NOTE", "YOUTUBE", "MEMORY_NOTE"] },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "content": { "type": "string" },
+        "sourceUrl": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["type", "title", "subtitle", "content", "createdAt", "updatedAt"]
+    },
+    "PlannerTask": {
+      "title": "PlannerTask",
+      "description": "Student study planner goal.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "examTag": { "type": "string" },
+        "targetMinutes": { "type": "integer" },
+        "done": { "type": "boolean" },
+        "scheduledDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["title", "subject", "examTag", "targetMinutes", "done", "scheduledDate", "createdAt", "updatedAt"]
+    },
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Synced student streak and practice statistics.",
+      "type": "object",
+      "properties": {
+        "xp": { "type": "integer" },
+        "streakDays": { "type": "integer" },
+        "questionsSolved": { "type": "integer" },
+        "correctAnswers": { "type": "integer" },
+        "mockTestsCompleted": { "type": "integer" },
+        "lastActiveDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["xp", "streakDays", "questionsSolved", "correctAnswers", "mockTestsCompleted", "lastActiveDate", "createdAt", "updatedAt"]
+    },
+    "Feedback": {
+      "title": "Feedback",
+      "description": "Student feedback message reviewed in Admin Panel.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "category": { "type": "string", "enum": ["BUG", "CONTENT", "FEATURE", "GENERAL"] },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "reviewed", "resolved"] },
+        "adminReply": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["userId", "authorName", "category", "message", "status", "createdAt", "updatedAt"]
+    },
+    "CuratedNews": {
+      "title": "CuratedNews",
+      "description": "Admin-curated verified news or current affairs bulletin.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "summary": { "type": "string" },
+        "category": { "type": "string" },
+        "language": { "type": "string", "enum": ["EN", "HI", "BOTH"] },
+        "sourceName": { "type": "string" },
+        "sourceUrl": { "type": "string" },
+        "breaking": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "summary", "category", "language", "sourceName", "sourceUrl", "breaking", "published", "createdAt", "updatedAt"]
+    },
+    "StudyMaterial": {
+      "title": "StudyMaterial",
+      "description": "Admin-managed free study notes for classes or government exams.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "examOrClass": { "type": "string" },
+        "subject": { "type": "string" },
+        "language": { "type": "string", "enum": ["EN", "HI", "BOTH"] },
+        "content": { "type": "string" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "examOrClass", "subject", "language", "content", "published", "createdAt", "updatedAt"]
+    },
+    "PracticeQuestion": {
+      "title": "PracticeQuestion",
+      "description": "Admin-managed MCQ question with explanation.",
+      "type": "object",
+      "properties": {
+        "exam": { "type": "string" },
+        "subject": { "type": "string" },
+        "language": { "type": "string", "enum": ["EN", "HI"] },
+        "question": { "type": "string" },
+        "options": { "type": "array" },
+        "correctIndex": { "type": "integer" },
+        "explanation": { "type": "string" },
+        "pyqYear": { "type": "string" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["exam", "subject", "language", "question", "options", "correctIndex", "explanation", "published", "createdAt", "updatedAt"]
+    },
+    "YouTubeResource": {
+      "title": "YouTubeResource",
+      "description": "Admin-curated educational YouTube video resource.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "channelName": { "type": "string" },
+        "videoId": { "type": "string" },
+        "examOrClass": { "type": "string" },
+        "subject": { "type": "string" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "channelName", "videoId", "examOrClass", "subject", "published", "createdAt", "updatedAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Admin-published announcement or exam alert.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "tag": { "type": "string" },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "tag", "published", "createdAt", "updatedAt"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Global app banner and creator message managed by admin.",
+      "type": "object",
+      "properties": {
+        "announcementBanner": { "type": "string" },
+        "dailyQuote": { "type": "string" },
+        "creatorMessage": { "type": "string" },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["announcementBanner", "dailyQuote", "creatorMessage", "published", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/Bookmark" },
+      "description": "User-owned saved bookmarks synced when signed in."
+    },
+    "/users/{userId}/planner/{taskId}": {
+      "schema": { "$ref": "#/entities/PlannerTask" },
+      "description": "User-owned study planner tasks synced when signed in."
+    },
+    "/users/{userId}/progress/{docId}": {
+      "schema": { "$ref": "#/entities/UserProgress" },
+      "description": "User-owned study streak and progress summary."
+    },
+    "/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/Feedback" },
+      "description": "Student feedback submissions; readable by author and Anchal Datoli admin."
+    },
+    "/curated_news/{itemId}": {
+      "schema": { "$ref": "#/entities/CuratedNews" },
+      "description": "Admin-curated news bulletins."
+    },
+    "/study_materials/{itemId}": {
+      "schema": { "$ref": "#/entities/StudyMaterial" },
+      "description": "Admin-managed study materials."
+    },
+    "/practice_questions/{itemId}": {
+      "schema": { "$ref": "#/entities/PracticeQuestion" },
+      "description": "Admin-managed practice questions."
+    },
+    "/youtube_resources/{itemId}": {
+      "schema": { "$ref": "#/entities/YouTubeResource" },
+      "description": "Admin-curated YouTube study lessons."
+    },
+    "/app_notifications/{itemId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "Admin-managed alerts and notifications."
+    },
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "App-wide banner and creator content managed by admin."
+    }
+  }
+}
